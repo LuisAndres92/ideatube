@@ -4,7 +4,7 @@ import { ejecutar } from "./exec";
 import type { Visual } from "./visuales";
 
 const FPS = 30;
-const CODEC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", String(FPS)];
+const CODEC = ["-threads", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", String(FPS)];
 
 const ENCAJAR =
   "split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5[fondo];" +
@@ -23,7 +23,7 @@ export async function clipEscena(v: Visual, segundos: number, salida: string) {
   if (v.tipo === "video") {
     const filtro = v.propio && (await esHorizontal(v.archivo)) ? ENCAJAR : RECORTAR;
     await ejecutar("ffmpeg", [
-      "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", v.archivo, "-t", segundos.toFixed(3),
+      "-y", "-loglevel", "error", "-filter_threads", "1", "-stream_loop", "-1", "-i", v.archivo, "-t", segundos.toFixed(3),
       "-filter_complex", filtro, "-an", ...CODEC, salida,
     ]);
     return;
@@ -32,7 +32,7 @@ export async function clipEscena(v: Visual, segundos: number, salida: string) {
   await ejecutar("ffmpeg", [
     "-y", "-loglevel", "error", "-i", v.archivo,
     "-vf",
-    `scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,zoompan=z='min(zoom+0.0008,1.25)':d=${frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${FPS},setsar=1`,
+    `scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,zoompan=z='min(zoom+0.0008,1.25)':d=${frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=${FPS},setsar=1`,
     "-frames:v", String(frames), ...CODEC, salida,
   ]);
 }

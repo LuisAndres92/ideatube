@@ -35,7 +35,7 @@ async function buscarPixabay(consulta: string, usados: Set<number>): Promise<str
   const { hits } = (await res.json()) as { hits: VideoPixabay[] };
   for (const v of hits ?? []) {
     if (usados.has(v.id)) continue;
-    const archivo = [v.videos.large, v.videos.medium].find((f) => f?.url && Math.min(f.width, f.height) >= 720);
+    const archivo = [v.videos.medium, v.videos.large].find((f) => f?.url && Math.min(f.width, f.height) >= 720);
     if (archivo) {
       usados.add(v.id);
       return archivo.url;
