@@ -18,4 +18,4 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/fuentes ./fuentes
 EXPOSE 3000
-CMD ["sh", "-c", "npx next start -p ${PORT:-3000}"]
+CMD ["sh", "-c", "exec node_modules/.bin/next start -p ${PORT:-3000}"]

@@ -1,3 +1,7 @@
+import { createWriteStream } from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { spawn } from "node:child_process";
 
 export function ejecutar(cmd: string, args: string[]): Promise<string> {
@@ -24,6 +28,6 @@ export async function duracion(archivo: string): Promise<number> {
 export async function descargar(url: string, destino: string, headers?: Record<string, string>) {
   const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`Descarga fallida (${res.status})`);
-  const { writeFile } = await import("node:fs/promises");
-  await writeFile(destino, Buffer.from(await res.arrayBuffer()));
+  if (!res.body) throw new Error("Descarga vacía");
+  await pipeline(Readable.fromWeb(res.body as WebReadableStream), createWriteStream(destino));
 }

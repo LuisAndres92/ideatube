@@ -4,7 +4,7 @@ import { ejecutar } from "./exec";
 import type { Visual } from "./visuales";
 
 const FPS = 30;
-const CODEC = ["-threads", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-r", String(FPS)];
+const CODEC = ["-threads", "1", "-c:v", "libx264", "-preset", "veryfast", "-rc-lookahead", "10", "-crf", "21", "-pix_fmt", "yuv420p", "-r", String(FPS)];
 
 const ENCAJAR =
   "split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:5[fondo];" +
