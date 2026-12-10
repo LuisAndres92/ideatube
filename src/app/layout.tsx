@@ -12,6 +12,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "IdeaTube: ideas y guiones para YouTube",
   description: "Genera ideas, títulos y guiones para YouTube con IA",
