@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import CrearCanal from "./CrearCanal";
 import MonetizarCanal from "./MonetizarCanal";
+import PublicarYouTube from "./PublicarYouTube";
 import {
   DURACIONES,
   TONOS,
@@ -294,6 +295,7 @@ export default function Home() {
                       </div>
                     </>
                   )}
+                  <PublicarYouTube key={video.id} video={video} />
                 </div>
               </div>
             )}
