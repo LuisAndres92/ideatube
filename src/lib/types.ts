@@ -83,3 +83,35 @@ export interface TrabajoVideo {
   escenas?: EscenaVideo[];
   error?: string;
 }
+
+export type EstiloCanal = "faceless" | "cara" | "mixto";
+
+export const ESTILOS_CANAL: Record<EstiloCanal, string> = {
+  faceless: "Sin mostrar la cara (voz IA y clips)",
+  cara: "Mostrando la cara",
+  mixto: "Mixto",
+};
+
+export interface ParametrosCanal {
+  nicho: string;
+  audiencia?: string;
+  estilo: EstiloCanal;
+}
+
+export interface NombreCanal {
+  nombre: string;
+  identificador: string;
+  porQue: string;
+}
+
+export interface PlanCanal {
+  nombres: NombreCanal[];
+  descripcion: string;
+  bioInstagram: string;
+  palabrasClave: string[];
+  pilares: { nombre: string; descripcion: string }[];
+  primerasIdeas: string[];
+  promptLogo: string;
+  promptBanner: string;
+  frecuencia: string;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import CrearCanal from "./CrearCanal";
 import {
   DURACIONES,
   TONOS,
@@ -127,7 +128,15 @@ export default function Home() {
           </p>
         </header>
 
+        <CrearCanal
+          onUsarNicho={(tema, audiencia) => {
+            setParametros({ ...parametros, tema, audiencia, duracion: "short" });
+            setTimeout(() => document.getElementById("formulario")?.scrollIntoView({ behavior: "smooth" }), 50);
+          }}
+        />
+
         <form
+          id="formulario"
           onSubmit={(e) => {
             e.preventDefault();
             ejecutar({ tipo: "ideas", parametros }, "ideas");
