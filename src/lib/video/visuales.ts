@@ -29,7 +29,7 @@ interface ArchivoPixabay { url: string; width: number; height: number; size: num
 interface VideoPixabay { id: number; videos: Record<"large" | "medium" | "small" | "tiny", ArchivoPixabay> }
 
 async function buscarPixabay(consulta: string, usados: Set<number>): Promise<string | null> {
-  const url = `https://pixabay.com/api/videos/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(consulta)}&per_page=10&safesearch=true`;
+  const url = `https://pixabay.com/api/videos/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(consulta)}&per_page=10&safesearch=true&video_type=film`;
   const res = await fetch(url);
   if (!res.ok) return null;
   const { hits } = (await res.json()) as { hits: VideoPixabay[] };
