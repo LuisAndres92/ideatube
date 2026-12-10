@@ -8,6 +8,8 @@ const MODELOS = (process.env.OPENAI_MODEL ?? "gpt-4o-mini")
   .filter(Boolean);
 const REINTENTABLES = new Set([404, 429, 500, 503]);
 
+export const contextoParametros = (p: Parametros) => contexto(p);
+
 export const modoDemo = () => !process.env.OPENAI_API_KEY;
 
 function contexto(p: Parametros) {
@@ -19,7 +21,7 @@ function contexto(p: Parametros) {
   ].join("\n");
 }
 
-async function pedirJSON<T>(prompt: string): Promise<T> {
+export async function pedirJSON<T>(prompt: string): Promise<T> {
   let ultimoEstado = 0;
   for (const modelo of MODELOS) {
     const res = await fetch(`${BASE_URL}/chat/completions`, {

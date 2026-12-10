@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   DURACIONES,
   TONOS,
@@ -11,6 +11,7 @@ import {
   type Respuesta,
   type Solicitud,
   type Tono,
+  type TrabajoVideo,
 } from "@/lib/types";
 
 async function generar(solicitud: Solicitud): Promise<Respuesta> {
@@ -53,6 +54,31 @@ export default function Home() {
   const [cargando, setCargando] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
+  const [video, setVideo] = useState<TrabajoVideo | null>(null);
+
+  const videoEnCurso = video !== null && video.estado !== "listo" && video.estado !== "error";
+
+  useEffect(() => {
+    if (!video || !videoEnCurso) return;
+    const intervalo = setInterval(async () => {
+      const res = await fetch(`/api/video/${video.id}`);
+      if (res.ok) setVideo(await res.json());
+    }, 2000);
+    return () => clearInterval(intervalo);
+  }, [video, videoEnCurso]);
+
+  async function crearVideo(idea: Idea) {
+    setError(null);
+    const res = await fetch("/api/video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parametros, idea }),
+    });
+    const data = await res.json();
+    if (!res.ok) return setError(data.error ?? "Error inesperado");
+    setVideo(data);
+    setTimeout(() => document.getElementById("video")?.scrollIntoView({ behavior: "smooth" }), 50);
+  }
 
   async function ejecutar(solicitud: Solicitud, etiqueta: string) {
     setCargando(etiqueta);
@@ -184,9 +210,68 @@ export default function Home() {
                   >
                     {cargando === `guion-${i}` ? "Escribiendo guion..." : "Generar guion"}
                   </button>
+                  <button
+                    type="button"
+                    disabled={videoEnCurso}
+                    onClick={() => crearVideo(idea)}
+                    className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold hover:bg-red-500 disabled:opacity-50"
+                  >
+                    Crear video Short
+                  </button>
                 </div>
               </article>
             ))}
+          </section>
+        )}
+
+        {video && (
+          <section id="video" className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+            <h2 className="text-2xl font-semibold">Video Short</h2>
+            {video.estado === "error" ? (
+              <p className="mt-3 text-red-300">No se pudo crear el video: {video.error}</p>
+            ) : video.estado !== "listo" ? (
+              <p className="mt-3 animate-pulse text-zinc-300">{video.progreso}... (puede tardar 1-2 min)</p>
+            ) : (
+              <div className="mt-4 grid gap-6 sm:grid-cols-[280px_1fr]">
+                <video
+                  src={`/api/video/${video.id}/archivo`}
+                  controls
+                  className="aspect-[9/16] w-full rounded-xl bg-black"
+                />
+                <div className="space-y-4">
+                  <a
+                    href={`/api/video/${video.id}/archivo`}
+                    download={`short-${video.id.slice(0, 8)}.mp4`}
+                    className="inline-block rounded-lg bg-red-600 px-4 py-2 font-semibold hover:bg-red-500"
+                  >
+                    Descargar MP4
+                  </a>
+                  {video.guion && (
+                    <>
+                      <div>
+                        <div className="flex justify-between">
+                          <h3 className="font-semibold">Título</h3>
+                          <BotonCopiar texto={video.guion.titulo} />
+                        </div>
+                        <p className="text-sm text-zinc-300">{video.guion.titulo}</p>
+                      </div>
+                      <div>
+                        <div className="flex justify-between">
+                          <h3 className="font-semibold">Descripción y hashtags</h3>
+                          <BotonCopiar
+                            texto={`${video.guion.descripcion}\n\n${video.guion.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}`}
+                          />
+                        </div>
+                        <p className="whitespace-pre-line text-sm text-zinc-300">{video.guion.descripcion}</p>
+                        <p className="mt-2 text-sm text-red-400">
+                          {video.guion.hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
         )}
 

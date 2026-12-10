@@ -49,3 +49,26 @@ export const TONOS: Record<Tono, string> = {
   inspirador: "Inspirador",
   polemico: "Polémico",
 };
+
+export interface EscenaShort {
+  texto: string;
+  busqueda: string;
+  promptImagen: string;
+}
+
+export interface GuionShort {
+  titulo: string;
+  escenas: EscenaShort[];
+  descripcion: string;
+  hashtags: string[];
+}
+
+export type EstadoVideo = "en_cola" | "guion" | "voz" | "visuales" | "montaje" | "listo" | "error";
+
+export interface TrabajoVideo {
+  id: string;
+  estado: EstadoVideo;
+  progreso: string;
+  guion?: GuionShort;
+  error?: string;
+}
