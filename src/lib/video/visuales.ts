@@ -2,7 +2,7 @@ import path from "node:path";
 import { writeFile } from "node:fs/promises";
 import { descargar, ejecutar } from "./exec";
 
-export type Visual = { tipo: "video" | "imagen"; archivo: string };
+export type Visual = { tipo: "video" | "imagen"; archivo: string; propio?: boolean };
 
 interface ArchivoPexels { link: string; width: number; height: number; file_type: string }
 interface VideoPexels { id: number; duration: number; video_files: ArchivoPexels[] }

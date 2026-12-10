@@ -54,6 +54,7 @@ export interface EscenaShort {
   texto: string;
   busqueda: string;
   promptImagen: string;
+  promptVideo?: string;
 }
 
 export interface GuionShort {
@@ -65,10 +66,20 @@ export interface GuionShort {
 
 export type EstadoVideo = "en_cola" | "guion" | "voz" | "visuales" | "montaje" | "listo" | "error";
 
+export interface EscenaVideo {
+  texto: string;
+  inicio: number;
+  fin: number;
+  promptVideo: string;
+  propia: boolean;
+}
+
 export interface TrabajoVideo {
   id: string;
   estado: EstadoVideo;
   progreso: string;
+  version: number;
   guion?: GuionShort;
+  escenas?: EscenaVideo[];
   error?: string;
 }

@@ -67,6 +67,17 @@ export default function Home() {
     return () => clearInterval(intervalo);
   }, [video, videoEnCurso]);
 
+  async function reemplazarEscena(indice: number, archivo: File) {
+    if (!video) return;
+    setError(null);
+    const datos = new FormData();
+    datos.append("archivo", archivo);
+    const res = await fetch(`/api/video/${video.id}/escena/${indice}`, { method: "POST", body: datos });
+    const data = await res.json();
+    if (!res.ok) return setError(data.error ?? "Error inesperado");
+    setVideo(data);
+  }
+
   async function crearVideo(idea: Idea) {
     setError(null);
     const res = await fetch("/api/video", {
@@ -230,17 +241,19 @@ export default function Home() {
             {video.estado === "error" ? (
               <p className="mt-3 text-red-300">No se pudo crear el video: {video.error}</p>
             ) : video.estado !== "listo" ? (
-              <p className="mt-3 animate-pulse text-zinc-300">{video.progreso}... (puede tardar 1-2 min)</p>
+              <p className="mt-3 animate-pulse text-zinc-300">
+                {video.progreso}... {video.version > 0 ? "(unos segundos)" : "(puede tardar 1-2 min)"}
+              </p>
             ) : (
               <div className="mt-4 grid gap-6 sm:grid-cols-[280px_1fr]">
                 <video
-                  src={`/api/video/${video.id}/archivo`}
+                  src={`/api/video/${video.id}/archivo?v=${video.version}`}
                   controls
                   className="aspect-[9/16] w-full rounded-xl bg-black"
                 />
                 <div className="space-y-4">
                   <a
-                    href={`/api/video/${video.id}/archivo`}
+                    href={`/api/video/${video.id}/archivo?v=${video.version}`}
                     download={`short-${video.id.slice(0, 8)}.mp4`}
                     className="inline-block rounded-lg bg-red-600 px-4 py-2 font-semibold hover:bg-red-500"
                   >
@@ -270,6 +283,52 @@ export default function Home() {
                     </>
                   )}
                 </div>
+              </div>
+            )}
+            {video.escenas && (video.estado === "listo" || video.version > 0) && (
+              <div className="mt-8">
+                <h3 className="font-semibold">Escenas</h3>
+                <p className="mt-1 text-sm text-zinc-400">
+                  Copia el prompt, crea el clip en{" "}
+                  <a href="https://labs.google/flow" target="_blank" rel="noreferrer" className="text-red-400 underline">
+                    Google Flow
+                  </a>{" "}
+                  (formato vertical 9:16), descárgalo y súbelo aquí para reemplazar la escena.
+                </p>
+                <ol className="mt-4 space-y-3">
+                  {video.escenas.map((e, i) => (
+                    <li key={i} className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-semibold text-red-400">
+                          Escena {i + 1}{" "}
+                          <span className="font-normal text-zinc-500">
+                            · {e.inicio.toFixed(1)}-{e.fin.toFixed(1)} s{e.propia ? " · clip propio" : ""}
+                          </span>
+                        </p>
+                        <div className="flex items-center gap-3">
+                          <BotonCopiar texto={e.promptVideo} />
+                          <label
+                            className={`cursor-pointer rounded-lg border border-zinc-700 px-3 py-1 text-xs hover:border-red-500 ${video.estado !== "listo" ? "pointer-events-none opacity-50" : ""}`}
+                          >
+                            Reemplazar
+                            <input
+                              type="file"
+                              accept="video/*,image/*"
+                              className="hidden"
+                              onChange={(ev) => {
+                                const archivo = ev.target.files?.[0];
+                                if (archivo) reemplazarEscena(i, archivo);
+                                ev.target.value = "";
+                              }}
+                            />
+                          </label>
+                        </div>
+                      </div>
+                      <p className="mt-2 text-sm">{e.texto}</p>
+                      <p className="mt-2 text-xs text-zinc-500">Prompt para Flow: {e.promptVideo}</p>
+                    </li>
+                  ))}
+                </ol>
               </div>
             )}
           </section>
