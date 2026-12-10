@@ -123,7 +123,7 @@ export default function Home() {
             Idea<span className="text-red-500">Tube</span>
           </h1>
           <p className="mt-3 text-zinc-400">
-            Ideas, títulos y guiones para tus videos de YouTube en segundos.
+            Ideas, guiones y videos Short para YouTube e Instagram.
           </p>
         </header>
 
