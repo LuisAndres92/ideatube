@@ -1,103 +1,218 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import {
+  DURACIONES,
+  TONOS,
+  type Duracion,
+  type Guion,
+  type Idea,
+  type Parametros,
+  type Respuesta,
+  type Solicitud,
+  type Tono,
+} from "@/lib/types";
+
+async function generar(solicitud: Solicitud): Promise<Respuesta> {
+  const res = await fetch("/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(solicitud),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? "Error inesperado");
+  return data;
+}
+
+function BotonCopiar({ texto }: { texto: string }) {
+  const [copiado, setCopiado] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard.writeText(texto);
+        setCopiado(true);
+        setTimeout(() => setCopiado(false), 1500);
+      }}
+      className="text-xs text-zinc-400 hover:text-white"
+    >
+      {copiado ? "¡Copiado!" : "Copiar"}
+    </button>
+  );
+}
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [parametros, setParametros] = useState<Parametros>({
+    tema: "",
+    audiencia: "",
+    tono: "educativo",
+    duracion: "medio",
+  });
+  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [guion, setGuion] = useState<Guion | null>(null);
+  const [cargando, setCargando] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  async function ejecutar(solicitud: Solicitud, etiqueta: string) {
+    setCargando(etiqueta);
+    setError(null);
+    try {
+      const r = await generar(solicitud);
+      setDemo(r.demo);
+      if (r.tipo === "ideas") {
+        setIdeas(r.ideas);
+        setGuion(null);
+      } else {
+        setGuion(r.guion);
+        setTimeout(() => document.getElementById("guion")?.scrollIntoView({ behavior: "smooth" }), 50);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Error inesperado");
+    } finally {
+      setCargando(null);
+    }
+  }
+
+  const textoGuion = guion
+    ? `${guion.titulo}\n\n${guion.secciones.map((s) => `[${s.tiempo}] ${s.nombre}\n${s.texto}`).join("\n\n")}\n\nDESCRIPCIÓN\n${guion.descripcion}\n\nMINIATURA\n${guion.miniatura}`
+    : "";
+
+  return (
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="mx-auto max-w-4xl px-4 py-12">
+        <header className="mb-10 text-center">
+          <h1 className="text-4xl font-bold tracking-tight">
+            Idea<span className="text-red-500">Tube</span>
+          </h1>
+          <p className="mt-3 text-zinc-400">
+            Ideas, títulos y guiones para tus videos de YouTube en segundos.
+          </p>
+        </header>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            ejecutar({ tipo: "ideas", parametros }, "ideas");
+          }}
+          className="grid gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-6 sm:grid-cols-2"
+        >
+          <label className="sm:col-span-2">
+            <span className="mb-1 block text-sm text-zinc-400">Tema o nicho</span>
+            <input
+              required
+              value={parametros.tema}
+              onChange={(e) => setParametros({ ...parametros, tema: e.target.value })}
+              placeholder="Ej.: finanzas personales, programación con IA, recetas veganas"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-red-500"
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </label>
+          <label className="sm:col-span-2">
+            <span className="mb-1 block text-sm text-zinc-400">Audiencia (opcional)</span>
+            <input
+              value={parametros.audiencia}
+              onChange={(e) => setParametros({ ...parametros, audiencia: e.target.value })}
+              placeholder="Ej.: jóvenes de 18 a 25 años en Latinoamérica"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-red-500"
+            />
+          </label>
+          <label>
+            <span className="mb-1 block text-sm text-zinc-400">Tono</span>
+            <select
+              value={parametros.tono}
+              onChange={(e) => setParametros({ ...parametros, tono: e.target.value as Tono })}
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2"
+            >
+              {Object.entries(TONOS).map(([k, v]) => (
+                <option key={k} value={k}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="mb-1 block text-sm text-zinc-400">Formato</span>
+            <select
+              value={parametros.duracion}
+              onChange={(e) => setParametros({ ...parametros, duracion: e.target.value as Duracion })}
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2"
+            >
+              {Object.entries(DURACIONES).map(([k, v]) => (
+                <option key={k} value={k}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            disabled={cargando !== null}
+            className="rounded-lg bg-red-600 px-4 py-3 font-semibold hover:bg-red-500 disabled:opacity-50 sm:col-span-2"
           >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+            {cargando === "ideas" ? "Generando ideas..." : "Generar ideas"}
+          </button>
+        </form>
+
+        {error && <p className="mt-4 rounded-lg bg-red-950 p-3 text-red-300">{error}</p>}
+        {demo && (ideas.length > 0 || guion) && (
+          <p className="mt-4 rounded-lg bg-amber-950 p-3 text-sm text-amber-300">
+            Modo demo: resultados de plantilla. Configura una clave de IA para obtener contenido personalizado.
+          </p>
+        )}
+
+        {ideas.length > 0 && (
+          <section className="mt-10 space-y-4">
+            <h2 className="text-2xl font-semibold">Ideas</h2>
+            {ideas.map((idea, i) => (
+              <article key={i} className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-lg font-semibold">{idea.titulo}</h3>
+                  <BotonCopiar texto={idea.titulo} />
+                </div>
+                <ul className="mt-2 space-y-1 text-sm text-zinc-400">
+                  {idea.titulosAlternativos.map((t) => (
+                    <li key={t}>• {t}</li>
+                  ))}
+                </ul>
+                <p className="mt-3"><span className="text-zinc-400">Gancho:</span> {idea.gancho}</p>
+                <p className="mt-1 text-sm text-zinc-400">{idea.porQueFunciona}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {idea.etiquetas.map((t) => (
+                    <span key={t} className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs">#{t}</span>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={cargando !== null}
+                    onClick={() => ejecutar({ tipo: "guion", parametros, idea }, `guion-${i}`)}
+                    className="ml-auto rounded-lg border border-red-600 px-3 py-1.5 text-sm hover:bg-red-600 disabled:opacity-50"
+                  >
+                    {cargando === `guion-${i}` ? "Escribiendo guion..." : "Generar guion"}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+
+        {guion && (
+          <section id="guion" className="mt-10 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="text-2xl font-semibold">{guion.titulo}</h2>
+              <BotonCopiar texto={textoGuion} />
+            </div>
+            <ol className="mt-6 space-y-5">
+              {guion.secciones.map((s, i) => (
+                <li key={i}>
+                  <p className="text-sm font-semibold text-red-400">
+                    {s.nombre} <span className="font-normal text-zinc-500">· {s.tiempo}</span>
+                  </p>
+                  <p className="mt-1 whitespace-pre-line">{s.texto}</p>
+                </li>
+              ))}
+            </ol>
+            <h3 className="mt-8 font-semibold">Descripción</h3>
+            <p className="mt-1 whitespace-pre-line text-sm text-zinc-300">{guion.descripcion}</p>
+            <h3 className="mt-6 font-semibold">Miniatura sugerida</h3>
+            <p className="mt-1 text-sm text-zinc-300">{guion.miniatura}</p>
+          </section>
+        )}
+      </div>
+    </main>
   );
 }
