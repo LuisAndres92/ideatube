@@ -21,7 +21,7 @@ export async function generarPlanCanal(p: ParametrosCanal): Promise<PlanCanal> {
       "- 10 a 15 palabras clave del canal.",
       "- 3 o 4 pilares de contenido.",
       "- 10 ideas de primeros Shorts (solo el título).",
-      "- Prompt en inglés para generar el logo (circular, simple, legible en tamaño pequeño) y otro para el banner (2560x1440, contenido importante centrado en 1546x423).",
+      "- Prompt en inglés para generar el logo (circular, simple, legible en tamaño pequeño) y otro para el banner (formato 16:9 muy ancho, título y elementos clave solo en una franja horizontal central, bordes con fondo decorativo). En ambos prompts escribe literalmente {NOMBRE} donde va el nombre del canal, sin elegir uno de los 5.",
       "- Frecuencia de publicación recomendada para crecer, en una frase.",
       'Devuelve JSON con la forma {"nombres":[{"nombre":string,"identificador":string,"porQue":string}],"descripcion":string,"bioInstagram":string,"palabrasClave":[string],"pilares":[{"nombre":string,"descripcion":string}],"primerasIdeas":[string],"promptLogo":string,"promptBanner":string,"frecuencia":string}.',
     ].join("\n"),

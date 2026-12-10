@@ -61,6 +61,7 @@ export default function CrearCanal({ onUsarNicho }: { onUsarNicho: (nicho: strin
   }
 
   const nombre = plan?.nombres[elegido];
+  const conNombre = (prompt: string) => prompt.replaceAll("{NOMBRE}", `"${nombre?.nombre ?? ""}"`);
 
   return (
     <section className="mb-8 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
@@ -159,11 +160,11 @@ export default function CrearCanal({ onUsarNicho }: { onUsarNicho: (nicho: strin
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Bloque titulo="Prompt del logo" copiar={plan.promptLogo}>
-                  <p className="text-sm text-zinc-300">{plan.promptLogo}</p>
+                <Bloque titulo="Prompt del logo" copiar={conNombre(plan.promptLogo)}>
+                  <p className="text-sm text-zinc-300">{conNombre(plan.promptLogo)}</p>
                 </Bloque>
-                <Bloque titulo="Prompt del banner" copiar={plan.promptBanner}>
-                  <p className="text-sm text-zinc-300">{plan.promptBanner}</p>
+                <Bloque titulo="Prompt del banner" copiar={conNombre(plan.promptBanner)}>
+                  <p className="text-sm text-zinc-300">{conNombre(plan.promptBanner)}</p>
                 </Bloque>
               </div>
               <p className="text-xs text-zinc-500">

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import CrearCanal from "./CrearCanal";
+import MonetizarCanal from "./MonetizarCanal";
 import {
   DURACIONES,
   TONOS,
@@ -134,6 +135,8 @@ export default function Home() {
             setTimeout(() => document.getElementById("formulario")?.scrollIntoView({ behavior: "smooth" }), 50);
           }}
         />
+
+        <MonetizarCanal />
 
         <form
           id="formulario"
