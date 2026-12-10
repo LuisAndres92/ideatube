@@ -2,7 +2,11 @@ import { guionDemo, ideasDemo } from "./demo";
 import { DURACIONES, TONOS, type Guion, type Idea, type Parametros } from "./types";
 
 const BASE_URL = process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const MODELO = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+const MODELOS = (process.env.OPENAI_MODEL ?? "gpt-4o-mini")
+  .split(",")
+  .map((m) => m.trim())
+  .filter(Boolean);
+const REINTENTABLES = new Set([404, 429, 500, 503]);
 
 export const modoDemo = () => !process.env.OPENAI_API_KEY;
 
@@ -16,29 +20,41 @@ function contexto(p: Parametros) {
 }
 
 async function pedirJSON<T>(prompt: string): Promise<T> {
-  const res = await fetch(`${BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: MODELO,
-      response_format: { type: "json_object" },
-      temperature: 0.9,
-      messages: [
-        {
-          role: "system",
-          content:
-            "Eres un estratega experto en YouTube para creadores hispanohablantes. Respondes siempre en español y solo con JSON válido.",
-        },
-        { role: "user", content: prompt },
-      ],
-    }),
-  });
-  if (!res.ok) throw new Error(`Error del proveedor de IA (${res.status})`);
-  const data = await res.json();
-  return JSON.parse(data.choices[0].message.content) as T;
+  let ultimoEstado = 0;
+  for (const modelo of MODELOS) {
+    const res = await fetch(`${BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: modelo,
+        response_format: { type: "json_object" },
+        temperature: 0.9,
+        messages: [
+          {
+            role: "system",
+            content:
+              "Eres un estratega experto en YouTube para creadores hispanohablantes. Respondes siempre en español y solo con JSON válido.",
+          },
+          { role: "user", content: prompt },
+        ],
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const contenido: string = data.choices[0].message.content;
+      return JSON.parse(contenido.replace(/^```(?:json)?\s*|\s*```$/g, "")) as T;
+    }
+    ultimoEstado = res.status;
+    if (!REINTENTABLES.has(res.status)) break;
+  }
+  throw new Error(
+    ultimoEstado === 429 || ultimoEstado === 503
+      ? "La IA está saturada en este momento. Intenta de nuevo en unos segundos."
+      : `Error del proveedor de IA (${ultimoEstado})`,
+  );
 }
 
 export async function generarIdeas(p: Parametros): Promise<Idea[]> {
